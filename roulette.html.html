@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>바이브 코딩 5단계 프롬프트 빌더 (간식 메뉴 룰렛)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    * {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #fffbeb;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    /* 선택된 칩 버튼 스타일 */
+    .option-chip {
+      transition: all 0.18s ease;
+    }
+    .option-chip.active {
+      background-color: #f97316;
+      color: #ffffff;
+      border-color: #ea580c;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="bg-white/95 backdrop-blur border-b border-orange-200 sticky top-0 z-30">
+    <div class="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold mb-1">
+          VIBE CODING STEP-BY-STEP
+        </span>
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+          🎰 간식 메뉴 랜덤 룰렛 프롬프트 조립기
+        </h1>
+      </div>
+      <button type="button" onclick="resetAll()" class="text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 active:scale-95 transition">
+        초기화
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 상단 안내 배너 -->
+    <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+      <p class="text-sm sm:text-base font-extrabold leading-snug">
+        🍔 코딩 전에 5단계 사전 점검부터 시작해 볼까요?
+      </p>
+      <p class="text-xs sm:text-sm text-orange-50 mt-1">
+        원하는 메뉴 테마와 기능을 터치해 고르면, 제미나이에 바로 붙여넣을 완벽한 프롬프트가 완성됩니다.
+      </p>
+    </div>
+
+    <!-- [1단계] 목표 및 간식 테마 정하기 -->
+    <section class="bg-white rounded-2xl p-5 border border-orange-200/80 shadow-sm space-y-4">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">목표 정하기: 어떤 간식 룰렛을 만들까요?</h2>
+      </div>
+
+      <!-- 4대 테마 프리셋 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="step1-options">
+        <button type="button" onclick="selectTheme('하교 후 학교 앞 분식 룰렛', '떡볶이, 순대, 어묵, 컵밥, 회오리감자, 닭꼬치', this)"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🏫 하교 후 학교 앞 분식 룰렛
+        </button>
+        <button type="button" onclick="selectTheme('편의점 야식·간식 룰렛', '불닭볶음면, 삼각김밥, 컵누들, 핫바, 초코우유, 젤리', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🏪 편의점 야식·간식 룰렛
+        </button>
+        <button type="button" onclick="selectTheme('달달구리 디저트·카페 룰렛', '탕후루, 요아정, 마카롱, 버블티, 붕어빵, 아이스크림', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🧋 달달구리 디저트·카페 룰렛
+        </button>
+        <button type="button" onclick="selectTheme('주말 치킨·패스트푸드 룰렛', '뿌링클, 황금올리브, 불고기버거, 페퍼로니피자, 마라탕, 엽기떡볶이', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🍗 주말 치킨·패스트푸드 룰렛
+        </button>
+      </div>
+
+      <!-- 직접 수정 가능한 앱 제목 & 메뉴 목록 -->
+      <div class="space-y-3 pt-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">앱 제목 (직접 수정 가능)</label>
+          <input type="text" id="rouletteTitle" value="하교 후 학교 앞 분식 룰렛" oninput="updatePrompt()"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">룰렛 후보 메뉴 목록 (쉼표로 구분해 자유롭게 수정)</label>
+          <input type="text" id="menuItems" value="떡볶이, 순대, 어묵, 컵밥, 회오리감자, 닭꼬치" oninput="updatePrompt()"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-orange-500" />
+        </div>
+      </div>
+    </section>
+
+    <!-- [2단계] 화면 동작 및 재미 요소 고르기 -->
+    <section class="bg-white rounded-2xl p-5 border border-orange-200/80 shadow-sm space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">동작 그리기: 룰렛이 어떻게 움직일까요?</h2>
+      </div>
+      <p class="text-xs text-slate-500">원하는 재미 요소를 모두 터치해서 선택하세요 (복수 선택 가능)</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="step2-options">
+        <button type="button" onclick="toggleFeature(this, '돌리기 버튼을 누르면 슬롯머신처럼 메뉴 이름이 빠르게 바뀌다가 점점 느려지며 멈추는 애니메이션을 넣어줘.')"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🎰 슬롯머신 회전 애니메이션
+        </button>
+        <button type="button" onclick="toggleFeature(this, '사용자가 화면에서 직접 새로운 간식 메뉴를 추가하거나 기존 메뉴를 삭제할 수 있는 입력창과 태그 목록을 넣어줘.')"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          ✏️ 메뉴 직접 추가·삭제 입력창
+        </button>
+        <button type="button" onclick="toggleFeature(this, '최종 메뉴가 당첨되는 순간 화면에 화려한 폭죽(컨페티)이 터지고 축하 문구가 뜨게 해줘.')"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🎉 당첨 순간 폭죽 & 축하 멘트
+        </button>
+        <button type="button" onclick="toggleFeature(this, '외부 오디오 파일 URL 없이 브라우저 내장 Web Audio API(또는 Tone.js)를 이용해 룰렛 회전 효과음과 당첨 팡파르 소리가 나게 해줘.')"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🔊 룰렛 효과음 & 당첨 팡파르
+        </button>
+      </div>
+    </section>
+
+    <!-- [3단계] 디자인 스타일 정하기 -->
+    <section class="bg-white rounded-2xl p-5 border border-orange-200/80 shadow-sm space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">스타일 정하기: 어떤 분위기로 만들까요?</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="step3-options">
+        <button type="button" onclick="selectStyle('어두운 배경에 형광 블루와 핑크 네온 불빛 포인트를 준 신나는 오락실 아케이드 스타일', this)"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🕹️ 네온 아케이드 다크
+        </button>
+        <button type="button" onclick="selectStyle('선명한 노란색과 빨간색을 포인트로 사용해 식욕을 돋우는 활기찬 패스트푸드 팝 스타일', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🍔 비비드 패스트푸드 팝
+        </button>
+        <button type="button" onclick="selectStyle('부드러운 크림색 배경에 딸기우유 핑크 톤의 둥근 카드 UI를 사용한 귀여운 디저트 카페 스타일', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🍓 파스텔 디저트 카페
+        </button>
+      </div>
+    </section>
+
+    <!-- [4단계] 실패 방지 규칙 정하기 -->
+    <section class="bg-white rounded-2xl p-5 border border-orange-200/80 shadow-sm space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center">4</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">규칙 정하기: AI 실수 방지 안전장치</h2>
+      </div>
+      <p class="text-xs text-slate-500">터치해서 켜고 끌 수 있습니다 (모두 켜두는 것을 추천합니다)</p>
+
+      <div class="space-y-2" id="step4-options">
+        <button type="button" onclick="toggleRule(this, '반드시 HTML, CSS, JavaScript가 모두 합쳐진 단일 HTML 파일 코드 한 덩어리로만 출력해줘.')"
+                class="option-chip active w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-left">
+          ✅ 단일 HTML 파일 하나로만 출력하기 (태블릿 즉시 실행용)
+        </button>
+        <button type="button" onclick="toggleRule(this, '태블릿과 스마트폰 세로 화면 비율에 꽉 차고 버튼이 잘리지 않는 반응형 디자인으로 만들어줘.')"
+                class="option-chip active w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-left">
+          ✅ 태블릿·스마트폰 세로 화면에 딱 맞게 만들기
+        </button>
+        <button type="button" onclick="toggleRule(this, '내가 적은 메뉴 목록 외에 엉뚱한 외국 음식을 넣거나 회원가입·결제 같은 불필요한 기능은 절대 지어내지 마.')"
+                class="option-chip active w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-left">
+          ✅ 시키지 않은 메뉴·로그인 기능 지어내지 않기
+        </button>
+      </div>
+    </section>
+
+    <!-- [5단계] AI 요청 방식 선택 -->
+    <section class="bg-white rounded-2xl p-5 border border-orange-200/80 shadow-sm space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-extrabold flex items-center justify-center">5</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">AI에게 요청 방식 고르기</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="step5-options">
+        <button type="button" onclick="selectMode('direct', this)"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🚀 바로 실행 가능한 코드 짜달라고 하기
+        </button>
+        <button type="button" onclick="selectMode('ask', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🙋‍♂️ 코드 짜기 전 AI에게 먼저 3가지 질문받기 (고급)
+        </button>
+      </div>
+    </section>
+
+    <!-- 최종 조립된 프롬프트 출력 및 복사 영역 -->
+    <section class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">READY FOR GEMINI</span>
+          <h2 class="text-lg font-extrabold mt-0.5">✨ 완성된 제미나이 입력용 프롬프트</h2>
+        </div>
+        <span id="charCount" class="text-xs text-slate-400 font-mono">0자</span>
+      </div>
+
+      <!-- 조립된 프롬프트 미리보기 -->
+      <textarea id="finalPrompt" rows="11" readonly
+                class="w-full bg-slate-950 text-slate-100 border border-slate-700 rounded-2xl p-4 text-xs sm:text-sm leading-relaxed focus:outline-none resize-none"></textarea>
+
+      <!-- 원클릭 전체 복사 버튼 -->
+      <button type="button" onclick="copyPrompt()" id="copyBtn"
+              class="w-full py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-extrabold text-base shadow-lg shadow-orange-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+        <span>📋 프롬프트 전체 복사하기 (제미나이에 붙여넣기)</span>
+      </button>
+
+      <p class="text-center text-xs text-slate-400">
+        복사 버튼을 누른 뒤 <span class="text-amber-300 font-bold">제미나이(Gemini) 채팅창</span>을 열고 길게 눌러 [붙여넣기] 하세요!
+      </p>
+    </section>
+
+  </main>
+
+  <!-- 복사 완료 알림 토스트 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 bg-emerald-600 text-white px-5 py-3 rounded-full text-sm font-bold shadow-xl transition-all duration-300 z-50 whitespace-nowrap">
+    ✅ 복사 완료! 이제 제미나이에 붙여넣기 하세요!
+  </div>
+
+  <script>
+    // 상태 관리 변수
+    let selectedFeatures = [
+      '돌리기 버튼을 누르면 슬롯머신처럼 메뉴 이름이 빠르게 바뀌다가 점점 느려지며 멈추는 애니메이션을 넣어줘.',
+      '사용자가 화면에서 직접 새로운 간식 메뉴를 추가하거나 기존 메뉴를 삭제할 수 있는 입력창과 태그 목록을 넣어줘.'
+    ];
+    let selectedStyle = '어두운 배경에 형광 블루와 핑크 네온 불빛 포인트를 준 신나는 오락실 아케이드 스타일';
+    let selectedRules = [
+      '반드시 HTML, CSS, JavaScript가 모두 합쳐진 단일 HTML 파일 코드 한 덩어리로만 출력해줘.',
+      '태블릿과 스마트폰 세로 화면 비율에 꽉 차고 버튼이 잘리지 않는 반응형 디자인으로 만들어줘.',
+      '내가 적은 메뉴 목록 외에 엉뚱한 외국 음식을 넣거나 회원가입·결제 같은 불필요한 기능은 절대 지어내지 마.'
+    ];
+    let selectedMode = 'direct';
+
+    // 1단계: 간식 테마 프리셋 선택
+    function selectTheme(title, menus, btnEl) {
+      document.querySelectorAll('#step1-options .option-chip').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('rouletteTitle').value = title;
+      document.getElementById('menuItems').value = menus;
+      updatePrompt();
+    }
+
+    // 2단계: 동작 및 재미 요소 다중 토글
+    function toggleFeature(btnEl, text) {
+      btnEl.classList.toggle('active');
+      if (selectedFeatures.includes(text)) {
+        selectedFeatures = selectedFeatures.filter(item => item !== text);
+      } else {
+        selectedFeatures.push(text);
+      }
+      updatePrompt();
+    }
+
+    // 3단계: 디자인 스타일 단일 선택
+    function selectStyle(styleDesc, btnEl) {
+      document.querySelectorAll('#step3-options .option-chip').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      selectedStyle = styleDesc;
+      updatePrompt();
+    }
+
+    // 4단계: 제약 조건 다중 토글
+    function toggleRule(btnEl, ruleText) {
+      btnEl.classList.toggle('active');
+      if (selectedRules.includes(ruleText)) {
+        selectedRules = selectedRules.filter(item => item !== ruleText);
+      } else {
+        selectedRules.push(ruleText);
+      }
+      updatePrompt();
+    }
+
+    // 5단계: AI 요청 방식 선택
+    function selectMode(mode, btnEl) {
+      document.querySelectorAll('#step5-options .option-chip').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      selectedMode = mode;
+      updatePrompt();
+    }
+
+    // 실시간 프롬프트 조립 함수
+    function updatePrompt() {
+      const title = document.getElementById('rouletteTitle').value.trim() || '나만의 간식 메뉴 룰렛';
+      const menus = document.getElementById('menuItems').value.trim() || '떡볶이, 순대, 어묵, 컵밥';
+
+      const featuresText = selectedFeatures.length > 0
+        ? selectedFeatures.map((f, i) => `${i + 1}. ${f}`).join('\n')
+        : '1. 버튼을 누르면 후보 메뉴 중 하나를 랜덤으로 뽑아서 화면 중앙에 크게 보여줘.';
+
+      const rulesText = selectedRules.length > 0
+        ? selectedRules.map(r => `- ${r}`).join('\n')
+        : '- 단일 HTML 파일 코드로 작성해줘.';
+
+      const endingInstruction = selectedMode === 'direct'
+        ? '위 내용을 모두 반영해서 지금 바로 실행 가능한 전체 코드를 작성해줘.'
+        : '아직 코드는 짜지 말고, 내가 놓친 기능이나 룰렛 화면 구성에서 더 구체적으로 정해야 할 부분이 있다면 나에게 먼저 3가지만 질문해줘. 내가 답하면 그때 코드를 짜줘.';
+
+      const promptStr = `중학교 3학년 학생들이 재미있게 사용할 '${title}' 랜덤 추천 웹 앱을 만들어줘.
+
+[1. 목표 및 간식 메뉴 정보]
+- 앱 제목: ${title}
+- 기본 후보 메뉴 목록: ${menus}
+
+[2. 필수 화면 동작 및 재미 요소]
+${featuresText}
+
+[3. 디자인 스타일]
+- ${selectedStyle}
+
+[4. 지켜야 할 규칙]
+${rulesText}
+
+[5. 요청 사항]
+${endingInstruction}`;
+
+      const textarea = document.getElementById('finalPrompt');
+      textarea.value = promptStr;
+      document.getElementById('charCount').textContent = `${promptStr.length}자`;
+    }
+
+    // 클립보드 복사 함수 (iFrame 및 태블릿 호환)
+    function copyPrompt() {
+      const textarea = document.getElementById('finalPrompt');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand('copy');
+        showToast();
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(textarea.value).then(showToast);
+        }
+      }
+    }
+
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2500);
+    }
+
+    // 초기화
+    function resetAll() {
+      location.reload();
+    }
+
+    // 페이지 로드 시 초기 프롬프트 생성
+    updatePrompt();
+  </script>
+</body>
+</html>
